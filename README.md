@@ -1,14 +1,58 @@
 # End-to-End Analytics Engineering Case Study
 
+![Status](https://img.shields.io/badge/Status-Production_Ready-success?style=for-the-badge)
+![Tech Stack](https://img.shields.io/badge/Stack-dbt_|_SQL_|_Python-blue?style=for-the-badge)
+![Code Quality](https://img.shields.io/badge/Code_Quality-A+-success?style=for-the-badge)
+
 > **Advanced SQL & dbt Data Modeling Project**  
 > *Transforming raw e-commerce data into production-grade analytics.*
 
-## 🎯 Objective
+## 🎯 Executive Summary
 This project demonstrates the transition from "Data Analyst" (ad-hoc queries) to **"Analytics Engineer"** (modular, tested, version-controlled data pipelines). 
 
-It builds a full transformation layer using **SQL** (following **dbt** best practices) to model raw transactional data into clean Fact and Dimension tables, enabling advanced business metrics like **LTV**, **Retention**, and **Rolling Revenue**.
+It implements a full **Modern Data Stack** transformation layer using **SQL** (following **dbt** best practices) to model raw transactional data into clean Fact and Dimension tables, enabling advanced business metrics like **LTV**, **Retention**, and **Rolling Revenue**.
 
-## 🏗 Architecture
+## 🏗 Architecture & Data Lineage
+
+```mermaid
+graph TD
+    subgraph Raw Layer
+        R_Orders[raw_orders]
+        R_Cust[raw_customers]
+    end
+
+    subgraph Staging Layer [Cleaning & Deduplication]
+        S_Orders(stg_orders) -->|Cleans| R_Orders
+        S_Cust(stg_customers) -->|Standardizes| R_Cust
+    end
+
+    subgraph Marts Layer [Business Logic]
+        F_Orders(fact_orders)
+        D_Cust(dim_customers)
+        
+        S_Orders --> F_Orders
+        S_Orders --> D_Cust
+        S_Cust --> D_Cust
+    end
+
+    subgraph Analytics Layer [Executive Insights]
+        A_Cohort[Cohort Retention]
+        A_Rolling[Rolling Revenue]
+        A_LTV[LTV Deciles]
+
+        F_Orders --> A_Rolling
+        F_Orders & D_Cust --> A_Cohort
+        D_Cust --> A_LTV
+    end
+
+    style R_Orders fill:#f9f,stroke:#333
+    style R_Cust fill:#f9f,stroke:#333
+    style F_Orders fill:#bbf,stroke:#333
+    style D_Cust fill:#bbf,stroke:#333
+    style A_Cohort fill:#bfb,stroke:#333
+    style A_Rolling fill:#bfb,stroke:#333
+    style A_LTV fill:#bfb,stroke:#333
+```
 
 ### 1. Staging Layer (`raw` -> `clean`)
 *Located in: `models/staging/`*
@@ -32,13 +76,24 @@ It builds a full transformation layer using **SQL** (following **dbt** best prac
 - **Advanced SQL**: CTEs, Window Functions (`SUM OVER`, `ROW_NUMBER`, `NTILE`), Self-Joins.
 - **Analytics Engineering**: Modular Modeling (Staging -> Marts -> Analytics).
 - **Data Quality**: Handling `nulls`, duplicates, and schema enforcement.
+- **CI/CD**: Automated SQL linting via GitHub Actions.
 
 ## 🚀 How to Run (Mock Data)
 Since this is a showcase, I have included a **Python Data Generator** to create realistic "Raw" CSVs compliant with the schema.
 
+### Quick Start (Makefile)
+```bash
+# Install dependencies and generate data
+make setup
+
+# Run the data generator
+make generate
+```
+
+### Manual Run
 1. Install dependencies:
    ```bash
-   pip install faker pandas
+   pip install pandas faker
    ```
 2. Run the generator:
    ```bash
@@ -54,6 +109,8 @@ advanced-analytics-engineering/
 │   ├── marts/          # Core Dimensions & Facts
 │   └── analytics/      # High-level BI metrics
 ├── seeds/              # (Generated) Raw CSVs
+├── tests/              # Schema validation
+├── .github/            # CI/CD Workflows
 └── generate_data.py    # Python script to generate mock enterprise data
 ```
 

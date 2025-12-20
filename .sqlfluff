@@ -1,0 +1,11 @@
+[sqlfluff]
+dialect = postgres
+templater = jinja
+exclude_rules = L034
+
+[sqlfluff:templater:jinja]
+apply_dbt_builtins = True
+
+[sqlfluff:indentation]
+indent_unit = space
+tab_space_size = 4
