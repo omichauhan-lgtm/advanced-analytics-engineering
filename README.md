@@ -14,45 +14,9 @@ It implements a full **Modern Data Stack** transformation layer using **SQL** (f
 
 ## 🏗 Architecture & Data Lineage
 
-```mermaid
-graph TD
-    subgraph Raw Layer
-        R_Orders[raw_orders]
-        R_Cust[raw_customers]
-    end
 
-    subgraph Staging Layer [Cleaning & Deduplication]
-        S_Orders(stg_orders) -->|Cleans| R_Orders
-        S_Cust(stg_customers) -->|Standardizes| R_Cust
-    end
+![Analytics Architecture](assets/architecture.png)
 
-    subgraph Marts Layer [Business Logic]
-        F_Orders(fact_orders)
-        D_Cust(dim_customers)
-        
-        S_Orders --> F_Orders
-        S_Orders --> D_Cust
-        S_Cust --> D_Cust
-    end
-
-    subgraph Analytics Layer [Executive Insights]
-        A_Cohort[Cohort Retention]
-        A_Rolling[Rolling Revenue]
-        A_LTV[LTV Deciles]
-
-        F_Orders --> A_Rolling
-        F_Orders & D_Cust --> A_Cohort
-        D_Cust --> A_LTV
-    end
-
-    style R_Orders fill:#f9f,stroke:#333
-    style R_Cust fill:#f9f,stroke:#333
-    style F_Orders fill:#bbf,stroke:#333
-    style D_Cust fill:#bbf,stroke:#333
-    style A_Cohort fill:#bfb,stroke:#333
-    style A_Rolling fill:#bfb,stroke:#333
-    style A_LTV fill:#bfb,stroke:#333
-```
 
 ### 1. Staging Layer (`raw` -> `clean`)
 *Located in: `models/staging/`*
