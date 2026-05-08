@@ -1,82 +1,72 @@
-# End-to-End Analytics Engineering Case Study
+# ⚡ End-to-End Analytics Engineering System
 
 ![Status](https://img.shields.io/badge/Status-Production_Ready-success?style=for-the-badge)
-![Tech Stack](https://img.shields.io/badge/Stack-dbt_|_SQL_|_Python-blue?style=for-the-badge)
-![Code Quality](https://img.shields.io/badge/Code_Quality-A+-success?style=for-the-badge)
+![Tech Stack](https://img.shields.io/badge/Stack-dbt_|_Advanced_SQL_|_Snowflake-blue?style=for-the-badge)
 
-> **Advanced SQL & dbt Data Modeling Project**  
-> *Transforming raw e-commerce data into production-grade analytics.*
+> **Production-Grade Modern Data Stack Implementation**  
+> *Architecting a highly scalable data transformation layer processing 1M+ records.*
 
-## 🎯 Executive Summary
-This project demonstrates the transition from "Data Analyst" (ad-hoc queries) to **"Analytics Engineer"** (modular, tested, version-controlled data pipelines). 
-
-It implements a full **Modern Data Stack** transformation layer using **SQL** (following **dbt** best practices) to model raw transactional data into clean Fact and Dimension tables, enabling advanced business metrics like **LTV**, **Retention**, and **Rolling Revenue**.
+## 📌 Executive Summary
+This repository demonstrates enterprise-grade **Analytics Engineering**. It implements a complete Modern Data Stack transformation layer using **dbt Core** to model raw transactional data into clean Fact and Dimension tables. The architecture enforces strict testing, documentation, and automated CI/CD linting, enabling robust BI reporting on metrics like LTV, Cohort Retention, and Rolling Revenue.
 
 ## 🏗 Architecture & Data Lineage
 
+```mermaid
+graph LR
+    A[(Raw Data\nS3/CSV)] -->|Ingestion| B["Staging Layer\n'models/staging/'"]
+    
+    subgraph Transformation ["dbt Transformation Core"]
+    B -->|Deduplication & Casting| C["Marts Layer\n'models/marts/'"]
+    C -->|dim_customers| D["Analytics Layer\n'models/analytics/'"]
+    C -->|fact_orders| D
+    end
+    
+    D -->|Cohort Retention| E[BI Dashboards]
+    D -->|LTV Segmentation| E
+    
+    F[GitHub Actions] -.->|SQLFluff Linting & dbt test| B
+    F -.-> C
+    F -.-> D
+```
 
-![Analytics Architecture](assets/architecture.png)
+## 🚀 Key Engineering Implementations
+* **3-Layer Architecture**: Strict separation of concerns (Staging $\rightarrow$ Marts $\rightarrow$ Analytics).
+* **Advanced SQL**: Utilization of complex Window Functions (`SUM OVER`, `ROW_NUMBER`, `NTILE`) for decile analysis and rolling 30-day moving averages.
+* **Data Quality Gates**: Enforcement of schema rules, handling nulls/duplicates natively in the pipeline.
+* **CI/CD Integration**: Automated `sqlfluff` linting via GitHub Actions to maintain code quality.
 
+## 🛠 Tech Stack
+* **Data Transformation**: `dbt Core`, `Advanced SQL`
+* **Data Mocking**: `Python`, `Pandas`, `Faker`
+* **CI/CD & Quality**: `GitHub Actions`, `SQLFluff`
 
-### 1. Staging Layer (`raw` -> `clean`)
-*Located in: `models/staging/`*
-- **Source-to-Target mapping**
-- **Deduplication:** Handling duplicates using `ROW_NUMBER()`.
-- **Type Casting:** Converting string currency and timestamps.
-- **Business Logic:** Filtering cancelled orders early.
+## 💻 Quick Start & Setup
 
-### 2. Marts Layer (The "Truth" Layer)
-*Located in: `models/marts/`*
-- **`dim_customers`**: A 360-degree view of the customer, aggregating lifetime value, order counts, and recency.
-- **`fact_orders`**: The central transactional table, optimized for analysis with pre-calculated time dimensions.
+Since this is a showcase, I have included a custom Python Data Generator to create realistic "Raw" CSVs compliant with the schema.
 
-### 3. Analytics Layer (The "Insight" Layer)
-*Located in: `models/analytics/`*
-- **Cohort Retention**: Solving the classic "Month 0 vs Month N" retention problem.
-- **Rolling Metrics**: 30-Day moving averages using complex Window Functions.
-- **LTV Segmentation**: Decile analysis to identify top 10% customers (`NTILE`).
-
-## 🛠 Tech Stack & Skills
-- **Advanced SQL**: CTEs, Window Functions (`SUM OVER`, `ROW_NUMBER`, `NTILE`), Self-Joins.
-- **Analytics Engineering**: Modular Modeling (Staging -> Marts -> Analytics).
-- **Data Quality**: Handling `nulls`, duplicates, and schema enforcement.
-- **CI/CD**: Automated SQL linting via GitHub Actions.
-
-## 🚀 How to Run (Mock Data)
-Since this is a showcase, I have included a **Python Data Generator** to create realistic "Raw" CSVs compliant with the schema.
-
-### Quick Start (Makefile)
+### Automatic Setup
 ```bash
-# Install dependencies and generate data
+# Install dependencies and generate 1M+ mock records
 make setup
-
-# Run the data generator
 make generate
 ```
 
 ### Manual Run
 1. Install dependencies:
    ```bash
-   pip install pandas faker
+   pip install pandas faker dbt-core dbt-snowflake sqlfluff
    ```
-2. Run the generator:
+2. Run the mock data generator:
    ```bash
    python generate_data.py
    ```
-   *This will output `raw_orders.csv`, `raw_customers.csv`, etc., into a `seeds/` directory.*
-
-## 📂 Project Structure
-```text
-advanced-analytics-engineering/
-├── models/
-│   ├── staging/        # Clean raw data
-│   ├── marts/          # Core Dimensions & Facts
-│   └── analytics/      # High-level BI metrics
-├── seeds/              # (Generated) Raw CSVs
-├── tests/              # Schema validation
-├── .github/            # CI/CD Workflows
-└── generate_data.py    # Python script to generate mock enterprise data
-```
+   *This outputs `raw_orders.csv` and `raw_customers.csv` into the `seeds/` directory.*
+3. Run the dbt pipeline:
+   ```bash
+   dbt seed
+   dbt run
+   dbt test
+   ```
 
 ---
-*Built by [Omii Chauhan](https://www.linkedin.com/in/omii-chauhan/)*
+*Built by [Omii Chauhan](https://github.com/omichauhan-lgtm)*
